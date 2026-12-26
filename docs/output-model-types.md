@@ -13,6 +13,7 @@ datamodel-code-generator supports multiple output model types. This page compare
 | **dataclasses** | None | Manual | Fastest | Simple data containers, no validation needed |
 | **TypedDict** | Static only | Dict-compatible | N/A | Type hints for dicts, JSON APIs |
 | **msgspec** | Runtime | Built-in | Fastest | High-performance serialization |
+| Pandera DataFrameModel | Runtime | DataFrame validation | Depends on pandas | Validating pandas DataFrames |
 
 ---
 
