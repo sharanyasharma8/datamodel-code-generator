@@ -228,6 +228,46 @@ constructor argument name, such as pyright, then expect the alias instead of the
 
 ---
 
+## Pandera DataFrameModel
+
+Use `--output-model-type pandera.DataFrameModel` to generate Pandera models for validating pandas DataFrames.
+
+Install the test and runtime dependencies with:
+
+```bash
+pip install "pandera[pandas]"
+```
+
+Generate a model from an OpenAPI schema:
+
+```bash
+datamodel-codegen --input schema.yaml --input-file-type openapi \
+  --output-model-type pandera.DataFrameModel \
+  --field-constraints \
+  --output model.py
+```
+
+Example output:
+
+```python
+from pandera import DataFrameModel, Field
+
+
+class Pet(DataFrameModel):
+    id: int = Field(ge=1)
+    name: str
+    weight: float | None = Field(gt=0)
+    tag: str | None
+```
+
+The generated model supports field types, numeric comparison constraints, defaults, aliases, and nullable columns. Optional columns can be absent from a DataFrame. A nullable column can contain null values. These are separate rules.
+
+A required nullable column must be present, but its values may be null. The generated field uses `Field(required=True, nullable=True)` for this case.
+
+Use this output type when the generated schema will validate pandas DataFrames. Use Pydantic or dataclasses when the output should describe ordinary Python objects instead.
+
+---
+
 ## dataclasses
 
 **Use `--output-model-type dataclasses.dataclass`**
