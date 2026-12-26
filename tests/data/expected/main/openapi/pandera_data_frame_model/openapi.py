@@ -23,5 +23,9 @@ class PetGroup(DataFrameModel):
     pets: list[Pet] | None = Field(nullable=True)
 
 
+class KeywordColumn(DataFrameModel):
+    class_: str = Field(alias='class')
+
+
 class Empty(DataFrameModel):
     pass
