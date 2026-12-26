@@ -17,7 +17,7 @@ pytestmark = pytest.mark.filterwarnings("ignore:Importing pandas-specific classe
 
 
 def test_pandera_data_frame_model_openapi(tmp_path: Path) -> None:
-    """The pandera.DataFrameModel backend writes constrained and optional columns as ``Field(...)`` calls."""
+    """The Pandera backend writes constrained and optional columns as Field calls."""
     output_file = tmp_path / "output.py"
     run_main_and_assert(
         input_path=INPUT,
@@ -35,7 +35,7 @@ def test_pandera_data_frame_model_openapi(tmp_path: Path) -> None:
 
 
 def test_pandera_data_frame_model_runtime_validation(tmp_path: Path) -> None:
-    """A generated model validates DataFrames: bounds are enforced and required columns reject nulls."""
+    """Generated models preserve requiredness, nullability, constraints, and column aliases."""
     output_file = tmp_path / "output.py"
     run_main_and_assert(
         input_path=INPUT,
@@ -60,15 +60,16 @@ def test_pandera_data_frame_model_runtime_validation(tmp_path: Path) -> None:
         })
         model.validate(valid, lazy=True)
         with pytest.raises(pa.errors.SchemaErrors):
-            model.validate(valid.assign(id=[0, 2]), lazy=True)  # ge=1
+            model.validate(valid.assign(id=[0, 2]), lazy=True)
         with pytest.raises(pa.errors.SchemaErrors):
-            model.validate(valid.assign(weight=[0.0, 3.2]), lazy=True)  # gt=0.0
+            model.validate(valid.assign(weight=[0.0, 3.2]), lazy=True)
         with pytest.raises(pa.errors.SchemaErrors):
-            model.validate(valid.assign(name=["rex", None]), lazy=True)  # required, non-nullable
+            model.validate(valid.assign(name=["rex", None]), lazy=True)
 
     with _generated_model(output_file, "pandera_data_frame_model_openapi_model", "NullableName") as model:
-        # Required AND nullable: pandera reads the outer ``| None`` as optional,
-        # so a missing column only fails with ``required=True`` pinned.
         model.validate(pd.DataFrame({"name": [None, "rex"]}), lazy=True)
         with pytest.raises(pa.errors.SchemaErrors):
-            model.validate(pd.DataFrame({"id": [1]}), lazy=True)  # required column absent
+            model.validate(pd.DataFrame({"id": [1]}), lazy=True)
+
+    with _generated_model(output_file, "pandera_data_frame_model_openapi_model", "KeywordColumn") as model:
+        model.validate(pd.DataFrame({"class": ["A", "B"]}), lazy=True)
