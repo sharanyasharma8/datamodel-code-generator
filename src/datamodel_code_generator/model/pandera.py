@@ -14,6 +14,7 @@ from typing_extensions import override
 from datamodel_code_generator.imports import Import
 from datamodel_code_generator.model import DataModel, DataModelFieldBase
 from datamodel_code_generator.model._constraints import Constraints  # ruff: ignore[typing-only-first-party-import] # needed for pydantic
+from datamodel_code_generator.python_literal import stable_repr
 
 IMPORT_PANDERA_FIELD = Import.from_full_path("pandera.Field")
 
@@ -34,6 +35,8 @@ class DataModelField(DataModelFieldBase):
     def field(self) -> str | None:
         """The ``Field(...)`` call the column writes, or None for a plain annotation."""
         kwargs: list[str] = []
+        if self.alias:
+            kwargs.append(f"alias={stable_repr(self.alias)}")
         if (constraints := self.constraints) is not None:
             dumped = constraints._exclude_unset_dump  # ruff: ignore[private-member-access]
             kwargs.extend(f"{name}={dumped[name]}" for name in _FIELD_COMPARISONS if name in dumped)
