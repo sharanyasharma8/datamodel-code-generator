@@ -43,5 +43,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Pet"
+    KeywordColumn:
+      type: object
+      required:
+        - class
+      properties:
+        class:
+          type: string
     Empty:
       type: object
